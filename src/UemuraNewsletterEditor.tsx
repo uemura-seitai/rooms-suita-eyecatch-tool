@@ -8,11 +8,11 @@ import './uemura-newsletter.css';
 type Key = 'brand'|'month'|'tagline'|'notice1Title'|'notice1Body'|'notice2Title'|'notice2Body'|'blogTitle'|'blogName'|'blogIntro'|'exerciseTitle'|'exerciseDate'|'exerciseTime'|'exerciseTheme'|'exerciseNote'|'campaignTitle'|'campaignName'|'campaignBody'|'campaignEmphasis'|'roomsTitle'|'roomsBody'|'roomsGuide';
 type ImageKey = 'header'|'notice1'|'notice2'|'blog'|'exercise'|'campaign'|'rooms'|'qr';
 type Picture = { src: string; label: string; scale: number; x: number; y: number };
-const textDefaults: Record<Key,string> = { brand:'うえむら整体院通信',month:'6',tagline:'心と身体を整える、毎月のおたより',notice1Title:'今月のお知らせ',notice1Body:'',notice2Title:'今月のお知らせ',notice2Body:'',blogTitle:'今月のおすすめブログ',blogName:'',blogIntro:'',exerciseTitle:'今月の自律神経体操講座',exerciseDate:'',exerciseTime:'',exerciseTheme:'',exerciseNote:'',campaignTitle:'今月のキャンペーン',campaignName:'',campaignBody:'',campaignEmphasis:'',roomsTitle:'ROOMsアプリのご案内',roomsBody:'',roomsGuide:'' };
-const pictureDefaults: Record<ImageKey,Picture> = { header:{src:'',label:'',scale:1,x:0,y:0},notice1:{src:'',label:'',scale:1,x:0,y:0},notice2:{src:'',label:'',scale:1,x:0,y:0},blog:{src:'',label:'',scale:1,x:0,y:0},exercise:{src:'',label:'',scale:1,x:0,y:0},campaign:{src:'',label:'',scale:1,x:0,y:0},rooms:{src:'',label:'',scale:1,x:0,y:0},qr:{src:'',label:'',scale:1,x:0,y:0} };
+const textDefaults: Record<Key,string> = { brand:'うえむら整体院通信',month:'6',tagline:'一晩寝たら全回復する身体作り',notice1Title:'今月のお知らせ',notice1Body:'',notice2Title:'今月のお知らせ',notice2Body:'',blogTitle:'今月のおすすめブログ',blogName:'',blogIntro:'',exerciseTitle:'今月の自律神経体操講座',exerciseDate:'',exerciseTime:'',exerciseTheme:'',exerciseNote:'',campaignTitle:'今月のキャンペーン',campaignName:'',campaignBody:'',campaignEmphasis:'',roomsTitle:'ROOMsアプリのご案内',roomsBody:'',roomsGuide:'' };
+const pictureDefaults: Record<ImageKey,Picture> = { header:{src:'',label:'',scale:1.08,x:0,y:0},notice1:{src:'',label:'',scale:1.08,x:0,y:0},notice2:{src:'',label:'',scale:1.08,x:0,y:0},blog:{src:'',label:'',scale:1.12,x:0,y:0},exercise:{src:'',label:'',scale:1.12,x:0,y:0},campaign:{src:'',label:'',scale:1.12,x:0,y:0},rooms:{src:'',label:'',scale:1.08,x:0,y:0},qr:{src:'',label:'',scale:1,x:0,y:0} };
 const keys: Key[] = Object.keys(textDefaults) as Key[];
 const baseStyle = (size:number,color='#254e3b'):TextStyle=>({size,family:FONT_OPTIONS[0].value,color,weight:700,offsetX:0,offsetY:0});
-const stylesDefault = ():Record<Key,TextStyle> => Object.fromEntries(keys.map(key=>[key,baseStyle(key==='brand'?76:key.toLowerCase().includes('title')?43:key==='month'?48:29,key==='campaignEmphasis'?'#c65b22':'#254e3b')])) as Record<Key,TextStyle>;
+const stylesDefault = ():Record<Key,TextStyle> => Object.fromEntries(keys.map(key=>[key,baseStyle(key==='brand'?92:key==='month'?40:key.toLowerCase().includes('title')?52:key==='tagline'?31:30,key==='campaignEmphasis'?'#c65b22':'#254e3b')])) as Record<Key,TextStyle>;
 const sections = [
  {title:'ヘッダー',fields:[['brand','院名'],['month','月表示'],['tagline','サブコピー']]},
  {title:'今月のお知らせ①',fields:[['notice1Title','見出し'],['notice1Body','本文']]},
@@ -22,7 +22,6 @@ const sections = [
  {title:'今月のキャンペーン',fields:[['campaignTitle','見出し'],['campaignName','キャンペーン名'],['campaignBody','説明文'],['campaignEmphasis','強調文']]},
  {title:'ROOMsアプリ',fields:[['roomsTitle','見出し'],['roomsBody','説明文'],['roomsGuide','登録案内文']]},
 ] as const;
-const imageFor: Partial<Record<Key,ImageKey>> = {brand:'header',notice1Title:'notice1',notice2Title:'notice2',blogTitle:'blog',exerciseTitle:'exercise',campaignTitle:'campaign',roomsTitle:'rooms'};
 const imageSlot: Partial<Record<string,ImageKey>> = { 'ヘッダー':'header','今月のお知らせ①':'notice1','今月のお知らせ②':'notice2','今月のおすすめブログ':'blog','自律神経体操講座':'exercise','今月のキャンペーン':'campaign','ROOMsアプリ':'rooms' };
 const loadImage=(src:string)=>new Promise<HTMLImageElement>((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src});
 const readFile=async(file:File)=>{const url=URL.createObjectURL(file);try{return await loadImage(url)}finally{URL.revokeObjectURL(url)}};
@@ -36,16 +35,17 @@ export default function UemuraNewsletterEditor(){
  const canvasRef=useRef<HTMLCanvasElement>(null); const refs=useRef<Record<ImageKey,HTMLInputElement|null>>({header:null,notice1:null,notice2:null,blog:null,exercise:null,campaign:null,rooms:null,qr:null});
  const setValue=(key:Key,value:string)=>setValues(v=>({...v,[key]:value}));
  const draw=async()=>{const canvas=canvasRef.current;if(!canvas)return;const loaded=await Promise.all((Object.keys(pictures) as ImageKey[]).map(async key=>[key,pictures[key].src?await loadImage(pictures[key].src).catch(()=>undefined):undefined] as const));const images=Object.fromEntries(loaded) as Partial<Record<ImageKey,HTMLImageElement>>;canvas.width=2480;canvas.height=3508;const ctx=canvas.getContext('2d')!;ctx.fillStyle='#fbfaf5';ctx.fillRect(0,0,2480,3508);
- ctx.fillStyle='#e8efe7';ctx.fillRect(0,0,2480,360);ctx.fillStyle='#254e3b';ctx.fillRect(0,0,2480,22);
- drawPicture(ctx,pictures.header,images.header,2050,45,260,260);drawStyled(ctx,values.brand,130,75,1750,styles.brand);drawStyled(ctx,`○${month}月`,styles.brand.offsetX+1770,110,240,styles.month);drawStyled(ctx,values.tagline,140,230,1850,styles.tagline);
- const card=(titleKey:Key,bodyKeys:Key[],picKey:ImageKey,x:number,y:number,w:number,h:number,accent='#254e3b')=>{ctx.fillStyle='#fff';ctx.strokeStyle='#d7e1d5';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(x,y,w,h,34);ctx.fill();ctx.stroke();ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(x,y,w,20,12);ctx.fill();drawStyled(ctx,values[titleKey],x+42,y+44,w-84,styles[titleKey]);let ty=y+120;for(const k of bodyKeys){drawStyled(ctx,values[k],x+42,ty,w-84,styles[k]);ty+=Math.max(100,styles[k].size*2.4)}drawPicture(ctx,pictures[picKey],images[picKey],x+w-460,y+h-300,405,245)};
- card('notice1Title',['notice1Body'],'notice1',110,410,1100,750);card('notice2Title',['notice2Body'],'notice2',1270,410,1100,750);
- card('blogTitle',['blogName','blogIntro'],'blog',110,1220,2260,720,'#c65b22');
- card('exerciseTitle',['exerciseDate','exerciseTime','exerciseTheme','exerciseNote'],'exercise',110,2070,720,1190);
- card('campaignTitle',['campaignName','campaignBody','campaignEmphasis'],'campaign',880,2070,720,1190,'#c65b22');
- card('roomsTitle',['roomsBody','roomsGuide'],'rooms',1650,2070,720,1190);
- drawPicture(ctx,pictures.qr,images.qr,2060,2820,220,220);
- ctx.fillStyle='#254e3b';ctx.fillRect(110,3340,2260,8);ctx.fillStyle='#254e3b';ctx.font='28px sans-serif';ctx.textAlign='center';ctx.fillText('うえむら整体院',1240,3405);
+ ctx.fillStyle='#edf2e9';ctx.fillRect(0,0,2480,390);ctx.fillStyle='#254e3b';ctx.fillRect(0,0,2480,24);ctx.fillStyle='#dfe9dc';ctx.fillRect(0,365,2480,25);
+ drawPicture(ctx,pictures.header,images.header,2110,82,210,210);drawStyled(ctx,values.tagline,140,48,1770,styles.tagline);drawStyled(ctx,values.brand,130,115,1800,styles.brand);
+ ctx.fillStyle='#c65b22';ctx.beginPath();ctx.roundRect(1980,285,300,72,36);ctx.fill();ctx.fillStyle='#fff';ctx.font=`800 ${styles.month.size}px ${styles.month.family}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${month}月号`,2130+styles.month.offsetX,321+styles.month.offsetY);
+ const card=(titleKey:Key,bodyKeys:Key[],picKey:ImageKey,x:number,y:number,w:number,h:number,accent='#254e3b',imageW=390,imageH=300)=>{ctx.fillStyle='#fff';ctx.strokeStyle='#d7e1d5';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(x,y,w,h,34);ctx.fill();ctx.stroke();ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(x,y,w,112,[30,30,0,0]);ctx.fill();drawStyled(ctx,values[titleKey],x+38,y+27,w-76,styles[titleKey]);const roomCard=picKey==='rooms';const ix=roomCard?x+34:x+w-imageW-28,iy=y+h-imageH-28;let ty=y+145;for(const k of bodyKeys){const textX=roomCard?x+imageW+60:x+38;const textWidth=roomCard?w-imageW-95:Math.max(180,ix-x-58);drawStyled(ctx,values[k],textX,ty,textWidth,styles[k]);ty+=Math.max(88,styles[k].size*2.15)}drawPicture(ctx,pictures[picKey],images[picKey],ix,iy,imageW,imageH)};
+ card('notice1Title',['notice1Body'],'notice1',110,425,1100,625,'#254e3b',420,340);card('notice2Title',['notice2Body'],'notice2',1270,425,1100,625,'#254e3b',420,340);
+ card('blogTitle',['blogName','blogIntro'],'blog',110,1090,2260,600,'#c65b22',690,430);
+ card('exerciseTitle',['exerciseDate','exerciseTime','exerciseTheme','exerciseNote'],'exercise',110,1730,720,1160,'#254e3b',360,340);
+ card('campaignTitle',['campaignName','campaignBody','campaignEmphasis'],'campaign',880,1730,720,1160,'#c65b22',360,340);
+ card('roomsTitle',['roomsBody','roomsGuide'],'rooms',1650,1730,720,1160,'#254e3b',300,320);
+ drawPicture(ctx,pictures.qr,images.qr,2150,2700,175,175);
+ ctx.fillStyle='#e8efe7';ctx.fillRect(0,3140,2480,368);ctx.fillStyle='#254e3b';ctx.fillRect(0,3140,2480,12);ctx.fillStyle='#254e3b';ctx.font='700 34px sans-serif';ctx.textAlign='center';ctx.fillText('うえむら整体院',1240,3320);
  };
  useEffect(()=>{void draw()},[values,styles,pictures,month]);
  const imageChange=async(key:ImageKey,e:ChangeEvent<HTMLInputElement>)=>{const file=e.target.files?.[0];if(!file)return;try{const im=await readFile(file);const reader=new FileReader();reader.onload=()=>setPictures(p=>({...p,[key]:{...p[key],src:String(reader.result),label:file.name}}));reader.readAsDataURL(file)}catch{setError('画像を読み込めませんでした')}};
