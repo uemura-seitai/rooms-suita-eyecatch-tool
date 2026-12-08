@@ -1,0 +1,13 @@
+.newsletter-editor { padding-bottom: 250px; }
+.newsletter-editor .newsletter-section > .details { font-size: 17px; color: #254e3b; }
+.newsletter-field { border-top: 1px solid #ecefe9; margin: 12px 0; padding-top: 10px; }
+.newsletter-field > label { display: block; font-size: 14px; font-weight: 600; }
+.newsletter-style, .newsletter-picture { border: 1px solid #e3e9df; border-radius: 12px; padding: 12px; margin: 8px 0 14px; }
+.newsletter-style label, .newsletter-picture label { display: block; margin: 10px 0; font-size: 14px; }
+.newsletter-style output, .newsletter-picture output { float: right; color: #315d46; font-weight: 700; }
+.newsletter-style button, .newsletter-picture > button { width: 100%; margin-top: 8px; }
+.newsletter-picture-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.newsletter-picture-actions button { min-height: 44px; }
+.newsletter-picture p { font-size: 13px; overflow-wrap: anywhere; }
+.newsletter-editor .fixed-preview canvas { aspect-ratio: 2480 / 3508; }
+@media (min-width: 760px) { .newsletter-editor .fixed-preview canvas { max-height: calc(60svh - 54px); } }
