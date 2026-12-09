@@ -11,14 +11,14 @@ type ImageKey = 'notice'|'blog'|'qr'|'exercise'|'campaign'|'rooms';
 type Picture = { src: string; label: string; scale: number; x: number; y: number };
 type NoticeItem = { id:number; title:string; body:string; titleStyle:TextStyle; bodyStyle:TextStyle };
 const textDefaults: Record<Key,string> = { blogName:'',blogIntro:'',exerciseDate:'',exerciseTime:'',exerciseTheme:'',exerciseNote:'',campaignName:'',campaignBody:'',campaignEmphasis:'',roomsBody:'',roomsGuide:'' };
-const pictureDefaults: Record<ImageKey,Picture> = { notice:{src:'',label:'',scale:1.3,x:0,y:0},blog:{src:'',label:'',scale:0.94,x:-74,y:-24},qr:{src:'',label:'',scale:1.16,x:-5,y:0},exercise:{src:'',label:'',scale:1,x:0,y:5},campaign:{src:'',label:'',scale:1.08,x:0,y:0},rooms:{src:'',label:'',scale:1,x:0,y:0} };
+const pictureDefaults: Record<ImageKey,Picture> = { notice:{src:'',label:'',scale:1.3,x:0,y:0},blog:{src:'',label:'',scale:1,x:0,y:0},qr:{src:'',label:'',scale:1.16,x:-5,y:0},exercise:{src:'',label:'',scale:1,x:0,y:0},campaign:{src:'',label:'',scale:1,x:0,y:0},rooms:{src:'',label:'',scale:1,x:0,y:0} };
 const keys = Object.keys(textDefaults) as Key[];
 const baseStyle = (size:number,color='#3e403b',weight:TextStyle['weight']=700):TextStyle=>({size,family:FONT_OPTIONS[0].value,color,weight,offsetX:0,offsetY:0});
 const styleDefaults = ():Record<StyleKey,TextStyle> => ({
  month:{...baseStyle(76,'#ffffff',900),offsetY:0},
  blogName:{...baseStyle(70,'#254e3b'),offsetY:20},blogIntro:{...baseStyle(50),offsetY:21},
  exerciseDate:baseStyle(78,'#254e3b'),exerciseTime:{...baseStyle(37),offsetX:-40,offsetY:20},exerciseTheme:baseStyle(65),exerciseNote:{...baseStyle(56,'#2f6b8a'),offsetY:-8},
- campaignName:{...baseStyle(70,'#254e3b'),offsetX:121},campaignBody:{...baseStyle(46),offsetX:30,offsetY:119},campaignEmphasis:{...baseStyle(59,'#a94f1f'),offsetX:73,offsetY:66},
+ campaignName:{...baseStyle(70,'#254e3b'),offsetX:121},campaignBody:{...baseStyle(46),offsetX:30,offsetY:119},campaignEmphasis:{...baseStyle(59,'#a94f1f'),offsetX:73,offsetY:20},
  roomsBody:{...baseStyle(70),offsetX:6,offsetY:8},roomsGuide:{...baseStyle(50,'#254e3b'),offsetX:10,offsetY:74},
  });
 const sections = [
@@ -35,7 +35,7 @@ const readFile=async(file:File)=>{const url=URL.createObjectURL(file);try{return
 function wrap(ctx:CanvasRenderingContext2D,text:string,width:number){const lines:string[]=[];for(const para of text.split('\n')){let line='';for(const ch of para){if(line&&ctx.measureText(line+ch).width>width){lines.push(line);line=ch}else line+=ch}lines.push(line)}return lines}
 function drawStyled(ctx:CanvasRenderingContext2D,text:string,x:number,y:number,width:number,style:TextStyle){if(!text)return;ctx.font=`${style.weight} ${style.size/SCALE}px ${style.family}`;ctx.fillStyle=style.color;ctx.textAlign='left';ctx.textBaseline='top';wrap(ctx,text,width).forEach((line,i)=>ctx.fillText(line,x+style.offsetX/SCALE,y+style.offsetY/SCALE+i*(style.size*1.42)/SCALE,width))}
 function textHeight(ctx:CanvasRenderingContext2D,text:string,width:number,style:TextStyle){if(!text)return 0;ctx.font=`${style.weight} ${style.size/SCALE}px ${style.family}`;return wrap(ctx,text,width).length*(style.size*1.42)/SCALE}
-function drawImage(ctx:CanvasRenderingContext2D,picture:Picture,im:HTMLImageElement|undefined,x:number,y:number,w:number,h:number){if(!picture.src||!im?.naturalWidth)return;ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,12);ctx.clip();const fit=Math.min(w/im.naturalWidth,h/im.naturalHeight)*picture.scale;const iw=im.naturalWidth*fit,ih=im.naturalHeight*fit;ctx.drawImage(im,x+(w-iw)/2+picture.x/SCALE,y+(h-ih)/2+picture.y/SCALE,iw,ih);ctx.restore()}
+function drawImage(ctx:CanvasRenderingContext2D,picture:Picture,im:HTMLImageElement|undefined,x:number,y:number,w:number,h:number,fitScale=picture.scale){if(!picture.src||!im?.naturalWidth)return;ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,12);ctx.clip();const fit=Math.min(w/im.naturalWidth,h/im.naturalHeight)*fitScale;const iw=im.naturalWidth*fit,ih=im.naturalHeight*fit;ctx.drawImage(im,x+(w-iw)/2+picture.x/SCALE,y+(h-ih)/2+picture.y/SCALE,iw,ih);ctx.restore()}
 
 export default function UemuraNewsletterEditor(){
  const [values,setValues]=useState<Record<Key,string>>(textDefaults),[styles,setStyles]=useState<Record<StyleKey,TextStyle>>(styleDefaults),[notices,setNotices]=useState<NoticeItem[]>([{id:1,title:'',body:'',titleStyle:baseStyle(70,'#254e3b'),bodyStyle:baseStyle(50)}]),[pictures,setPictures]=useState<Record<ImageKey,Picture>>(pictureDefaults),[month,setMonth]=useState('12');
@@ -46,14 +46,14 @@ export default function UemuraNewsletterEditor(){
  const draw=async()=>{const canvas=canvasRef.current;if(!canvas)return;const [background,...loadedPictures]=await Promise.all([loadImage(templateUrl),...(Object.keys(pictures) as ImageKey[]).map(async key=>pictures[key].src?loadImage(pictures[key].src).catch(()=>undefined):undefined)]);canvas.width=2480;canvas.height=3508;const ctx=canvas.getContext('2d')!;ctx.drawImage(background,0,0,2480,3508);ctx.save();ctx.scale(SCALE,SCALE);const images=Object.fromEntries((Object.keys(pictures) as ImageKey[]).map((key,index)=>[key,loadedPictures[index]])) as Partial<Record<ImageKey,HTMLImageElement>>;
  // Variable content is drawn over the fixed artwork in the specified stacking order.
  ctx.font=`${styles.month.weight} ${styles.month.size/SCALE}px ${styles.month.family}`;ctx.fillStyle=styles.month.color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${month}月号`,938+styles.month.offsetX/SCALE,111+styles.month.offsetY/SCALE);
- let noticeY=322;notices.forEach(item=>{drawStyled(ctx,item.title,70,noticeY,650,item.titleStyle);noticeY+=textHeight(ctx,item.title,650,item.titleStyle)+(item.title?5:0);drawStyled(ctx,item.body,70,noticeY,650,item.bodyStyle);noticeY+=textHeight(ctx,item.body,650,item.bodyStyle)+(item.body?18:0)});
- const noticeScale=pictures.notice.scale;const noticeFrameWidth=235*noticeScale;const noticeFrameHeight=132*noticeScale;drawImage(ctx,pictures.notice,images.notice,995-noticeFrameWidth,353,noticeFrameWidth,noticeFrameHeight);
+ let noticeY=322;notices.forEach(item=>{drawStyled(ctx,item.title,70,noticeY,500,item.titleStyle);noticeY+=textHeight(ctx,item.title,500,item.titleStyle)+(item.title?5:0);drawStyled(ctx,item.body,70,noticeY,500,item.bodyStyle);noticeY+=textHeight(ctx,item.body,500,item.bodyStyle)+(item.body?18:0)});
+ const noticeScale=pictures.notice.scale;const noticeFrameWidth=325*noticeScale;const noticeFrameHeight=171*noticeScale;drawImage(ctx,pictures.notice,images.notice,1015-noticeFrameWidth,330,noticeFrameWidth,noticeFrameHeight,1);
  drawStyled(ctx,values.blogName,70,735,565,styles.blogName);drawStyled(ctx,values.blogIntro,70,785,565,styles.blogIntro);
- drawImage(ctx,pictures.blog,images.blog,662,721,192,108);drawImage(ctx,pictures.qr,images.qr,870,721,132,132);
+ drawImage(ctx,pictures.blog,images.blog,645,721,220,124);drawImage(ctx,pictures.qr,images.qr,870,721,132,132);
  drawStyled(ctx,values.exerciseDate,32,1046,185,styles.exerciseDate);drawStyled(ctx,values.exerciseTime,222,1048,132,styles.exerciseTime);drawStyled(ctx,values.exerciseTheme,34,1102,316,styles.exerciseTheme);drawStyled(ctx,values.exerciseNote,34,1164,316,styles.exerciseNote);
- drawImage(ctx,pictures.exercise,images.exercise,34,1235,318,165);
+ drawImage(ctx,pictures.exercise,images.exercise,34,1210,318,179);
  drawStyled(ctx,values.campaignName,397,1046,286,styles.campaignName);drawStyled(ctx,values.campaignBody,397,1103,286,styles.campaignBody);drawStyled(ctx,values.campaignEmphasis,397,1193,286,styles.campaignEmphasis);
- drawImage(ctx,pictures.campaign,images.campaign,397,1260,286,140);
+ drawImage(ctx,pictures.campaign,images.campaign,408,1244,278,156);
  drawStyled(ctx,values.roomsBody,735,1046,296,styles.roomsBody);drawStyled(ctx,values.roomsGuide,735,1120,296,styles.roomsGuide);drawImage(ctx,pictures.rooms,images.rooms,735,1210,296,166);
  ctx.restore();};
  useEffect(()=>{void draw().catch(()=>setError('背景テンプレートを読み込めませんでした'))},[values,styles,notices,pictures,month]);
