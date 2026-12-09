@@ -10,4 +10,8 @@
 .newsletter-picture-actions button { min-height: 44px; }
 .newsletter-picture p { font-size: 13px; overflow-wrap: anywhere; }
 .newsletter-editor .fixed-preview canvas { aspect-ratio: 2480 / 3508; }
+.newsletter-notice-item { border: 1px solid #e3e9df; border-radius: 12px; padding: 12px; margin: 12px 0; background: #fffefa; }
+.newsletter-notice-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #254e3b; }
+.newsletter-notice-delete { min-height: 38px; padding: 6px 14px; color: #9b3d3d; border-color: #e5c4c4; }
+.newsletter-add-notice { width: 100%; color: #254e3b; border-color: #b9ceb7; background: #f1f6ee; }
 @media (min-width: 760px) { .newsletter-editor .fixed-preview canvas { max-height: calc(60svh - 54px); } }
