@@ -4,13 +4,13 @@ import { FONT_OPTIONS } from './config/fontOptions';
 import type { TextStyle } from './utils/canvas';
 import './schedule-editor.css';
 
-type DayEntry = { date: string; main: string; note: string; dateColor: string; mainColor: string; noteColor: string };
+type DayEntry = { date: string; main: string; note: string; color: string };
 const colors = [
   { label: '黒', value: '#222222' }, { label: '赤', value: '#d71920' }, { label: '青', value: '#1769aa' },
   { label: '緑', value: '#25804a' }, { label: 'オレンジ', value: '#e67817' },
 ];
 const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
-const freshDays = (): DayEntry[] => Array.from({ length: 14 }, (_, i) => ({ date: '', main: '', note: '', dateColor: i % 7 === 0 ? colors[1].value : colors[0].value, mainColor: colors[0].value, noteColor: colors[0].value }));
+const freshDays = (): DayEntry[] => Array.from({ length: 14 }, (_, i) => ({ date: '', main: '', note: '', color: i % 7 === 0 ? colors[1].value : colors[0].value }));
 const makeStyle = (size: number, color = '#222222'): TextStyle => ({ size, family: FONT_OPTIONS[0].value, weight: 700, color, offsetX: 0, offsetY: 0 });
 const initialTitleStyle = (): TextStyle => makeStyle(82);
 const initialDateStyle = (): TextStyle => makeStyle(42);
@@ -60,15 +60,16 @@ export default function ScheduleEditor() {
         ctx.textAlign = 'center';
         wrap(ctx, title, 1700).forEach((line, i) => ctx.fillText(line, 1000 + titleStyle.offsetX, 105 + titleStyle.offsetY + i * titleStyle.size * 1.2));
       }
-      const centersX = [207, 472, 737, 1002, 1267, 1532, 1797];
+      // Column centers follow the weekday labels in the current 2000×1414 template.
+      const centersX = [207, 471, 735, 999, 1263, 1527, 1791];
       days.forEach((day, index) => {
         const col = index % 7;
         const row = Math.floor(index / 7);
         const centerX = centersX[col];
-        const top = row === 0 ? 588 : 926;
-        const dateY = top + 50;
-        const mainY = top + 142;
-        const noteY = top + 238;
+        const top = row === 0 ? 592 : 929;
+        const dateY = top + 26;
+        const mainY = top + 125;
+        const noteY = top + 234;
       const drawCentered = (value: string, color: string, size: number, y: number, weight = 700, family = FONT_OPTIONS[0].value, offsetX = 0) => {
           if (!value) return;
           ctx.font = `${weight} ${size}px ${family}`;
@@ -76,9 +77,10 @@ export default function ScheduleEditor() {
           ctx.textAlign = 'center';
           wrap(ctx, value, 225).forEach((line, lineIndex) => ctx.fillText(line, centerX + offsetX, y + lineIndex * size * 1.28, 225));
         };
-        drawCentered(day.date, day.dateColor, dateStyle.size, dateY + dateStyle.offsetY, dateStyle.weight, dateStyle.family, dateStyle.offsetX);
-        drawCentered(day.main, day.mainColor, /^[○×〇✕]$/.test(day.main.trim()) ? 94 : 55, mainY);
-        drawCentered(day.note, day.noteColor, 32, noteY);
+        const selectedDate = day.date ? `${Number(day.date.slice(-2))}日` : '';
+        drawCentered(selectedDate, day.color, dateStyle.size, dateY + dateStyle.offsetY, dateStyle.weight, dateStyle.family, dateStyle.offsetX);
+        drawCentered(day.main, day.color, /^[○×〇✕]$/.test(day.main.trim()) ? 94 : 55, mainY);
+        drawCentered(day.note, day.color, 32, noteY);
       });
     }).catch(() => { if (!cancelled) setError('予定表の背景テンプレートを読み込めませんでした'); });
     return () => { cancelled = true; };
@@ -88,7 +90,7 @@ export default function ScheduleEditor() {
   const copyPrevious = (index: number) => {
     if (!index) return;
     const previous = days[index - 1];
-    updateDay(index, { main: previous.main, note: previous.note, mainColor: previous.mainColor, noteColor: previous.noteColor });
+    updateDay(index, { main: previous.main, note: previous.note, color: previous.color });
   };
   const resetAll = () => {
     setTitle(''); setTitleStyle(initialTitleStyle()); setDateStyle(initialDateStyle()); setDays(freshDays());
@@ -124,12 +126,10 @@ export default function ScheduleEditor() {
         const index = row * 7 + col;
         return <article className="schedule-day" key={index}>
           <div className="schedule-day-heading"><strong>{row === 0 ? '上段' : '下段'}・{weekdays[col]}</strong>{index > 0 && <button type="button" onClick={() => copyPrevious(index)}>前の日をコピー</button>}</div>
-          <label>日付<input value={day.date} onChange={(e) => updateDay(index, { date: e.target.value })} placeholder="例：28日" /></label>
+          <label>日付<input type="date" value={day.date} onChange={(e) => updateDay(index, { date: e.target.value })} /></label>
           <label>メイン表示<textarea rows={2} value={day.main} onChange={(e) => updateDay(index, { main: e.target.value })} placeholder="例：8時〜15時、○、×" /></label>
           <label>補足文<textarea rows={2} value={day.note} onChange={(e) => updateDay(index, { note: e.target.value })} placeholder="複数行入力できます" /></label>
-          <label>日付の文字色<select value={day.dateColor} onChange={(e) => updateDay(index, { dateColor: e.target.value })}>{colors.map((color) => <option key={color.value} value={color.value}>{color.label}</option>)}</select></label>
-          <label>メインの文字色<select value={day.mainColor} onChange={(e) => updateDay(index, { mainColor: e.target.value })}>{colors.map((color) => <option key={color.value} value={color.value}>{color.label}</option>)}</select></label>
-          <label>補足文の文字色<select value={day.noteColor} onChange={(e) => updateDay(index, { noteColor: e.target.value })}>{colors.map((color) => <option key={color.value} value={color.value}>{color.label}</option>)}</select></label>
+          <label>文字色（日付・メイン・補足共通）<select value={day.color} onChange={(e) => updateDay(index, { color: e.target.value })}>{colors.map((color) => <option key={color.value} value={color.value}>{color.label}</option>)}</select></label>
         </article>;
       })}</div>}
     </section>)}
