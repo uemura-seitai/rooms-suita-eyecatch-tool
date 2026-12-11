@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import FixedPreview from './FixedPreview';
 import { FONT_OPTIONS } from './config/fontOptions';
+import { saveSharedLibraryImage } from './utils/sharedLibrary';
 import type { TextStyle } from './utils/canvas';
 import './schedule-editor.css';
 
@@ -42,6 +43,10 @@ export default function ScheduleEditor() {
   const [previewOpen, setPreviewOpen] = useState(true);
   const [created, setCreated] = useState(false);
   const [error, setError] = useState('');
+  const [sharedLibrarySaved, setSharedLibrarySaved] = useState(false);
+  const [sharedLibrarySaving, setSharedLibrarySaving] = useState(false);
+  const [sharedLibraryError, setSharedLibraryError] = useState('');
+  const [sharedLibraryStatus, setSharedLibraryStatus] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -104,6 +109,23 @@ export default function ScheduleEditor() {
     anchor.download = '予定表.png';
     anchor.click();
   };
+  const saveToSharedLibrary = async () => {
+    const canvas = canvasRef.current;
+    if (!canvas || sharedLibrarySaving || sharedLibrarySaved) return;
+    setSharedLibrarySaving(true);
+    setSharedLibraryError('');
+    setSharedLibraryStatus('');
+    try {
+      const image = await new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('予定表PNGを作成できませんでした。')), 'image/png'));
+      await saveSharedLibraryImage({ image, title: `予定表 ${new Date().toLocaleString('ja-JP')}`, postType: 'other' });
+      setSharedLibrarySaved(true);
+      setSharedLibraryStatus('共有ライブラリに保存しました。');
+    } catch (caught) {
+      setSharedLibraryError(caught instanceof Error ? caught.message : '共有ライブラリに保存できませんでした。Macの起動状態を確認してください。');
+    } finally {
+      setSharedLibrarySaving(false);
+    }
+  };
   const textStyleControls = (style: TextStyle, update: (next: TextStyle) => void, reset: () => void, includeColor = true) => <div className="schedule-style-controls">
     <label>文字サイズ <output>{style.size}px</output><input type="range" min="20" max="160" value={style.size} onChange={(e) => update({ ...style, size: +e.target.value })} /></label>
     <label>フォント<select value={style.family} onChange={(e) => update({ ...style, family: e.target.value })}>{FONT_OPTIONS.map((font) => <option key={font.value} value={font.value}>{font.label}</option>)}</select></label>
@@ -137,6 +159,6 @@ export default function ScheduleEditor() {
     {error && <p className="error" role="alert">{error}</p>}
     <button type="button" className="create" onClick={() => { setError(''); setCreated(true); }}>予定表を作成</button>
     <button type="button" className="clear-inputs" onClick={resetAll}>入力内容をすべてクリア</button>
-    {created && <section className="exports"><h2>予定表を作成しました</h2><button type="button" className="photo-save" onClick={download}>画像を保存（PNG）</button><button type="button" className="photo-save" onClick={download}>ファイルに保存</button></section>}
+    {created && <section className="exports"><h2>予定表を作成しました</h2><button type="button" className="photo-save" onClick={download}>画像を保存（PNG）</button><button type="button" className="photo-save" onClick={download}>ファイルに保存</button><button type="button" className="shared-library-save" onClick={() => void saveToSharedLibrary()} disabled={sharedLibrarySaved || sharedLibrarySaving}>{sharedLibrarySaved ? '共有ライブラリに保存済み' : sharedLibrarySaving ? '共有ライブラリに保存しています…' : '共有ライブラリに保存'}</button>{sharedLibraryStatus && <p className="clear-status" role="status">{sharedLibraryStatus}</p>}{sharedLibraryError && <p className="shared-library-error" role="alert">{sharedLibraryError}</p>}</section>}
   </div>;
 }
