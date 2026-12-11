@@ -12,7 +12,7 @@ type NoticeImageShape = 'landscape'|'square'|'portrait'|'original';
 type Picture = { src: string; label: string; scale: number; x: number; y: number; shape?: NoticeImageShape };
 type NoticeItem = { id:number; title:string; body:string; titleStyle:TextStyle; bodyStyle:TextStyle };
 const textDefaults: Record<Key,string> = { blogName:'',blogIntro:'',exerciseDate:'',exerciseTime:'',exerciseTheme:'',exerciseNote:'',campaignName:'',campaignBody:'',campaignEmphasis:'',roomsBody:'',roomsGuide:'' };
-const pictureDefaults: Record<ImageKey,Picture> = { notice:{src:'',label:'',scale:1.3,x:0,y:0,shape:'landscape'},blog:{src:'',label:'',scale:1,x:0,y:0},qr:{src:'',label:'',scale:1.16,x:-5,y:0},exercise:{src:'',label:'',scale:1,x:0,y:0},campaign:{src:'',label:'',scale:1,x:0,y:0},rooms:{src:'',label:'',scale:1,x:0,y:0} };
+const pictureDefaults: Record<ImageKey,Picture> = { notice:{src:'',label:'',scale:1.3,x:0,y:-25,shape:'landscape'},blog:{src:'',label:'',scale:1,x:0,y:0},qr:{src:'',label:'',scale:1.16,x:-5,y:0},exercise:{src:'',label:'',scale:1,x:0,y:0},campaign:{src:'',label:'',scale:1,x:0,y:0},rooms:{src:'',label:'',scale:1,x:0,y:0} };
 const keys = Object.keys(textDefaults) as Key[];
 const baseStyle = (size:number,color='#3e403b',weight:TextStyle['weight']=700):TextStyle=>({size,family:FONT_OPTIONS[0].value,color,weight,offsetX:0,offsetY:0});
 const styleDefaults = ():Record<StyleKey,TextStyle> => ({
