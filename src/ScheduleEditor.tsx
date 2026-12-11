@@ -79,7 +79,7 @@ export default function ScheduleEditor() {
         };
         const selectedDate = day.date ? `${Number(day.date.slice(-2))}日` : '';
         drawCentered(selectedDate, day.color, dateStyle.size, dateY + dateStyle.offsetY, dateStyle.weight, dateStyle.family, dateStyle.offsetX);
-        drawCentered(day.main, day.color, /^[○×〇✕]$/.test(day.main.trim()) ? 94 : 55, mainY);
+        drawCentered(day.main, day.color, 94, mainY);
         drawCentered(day.note, day.color, 32, noteY);
       });
     }).catch(() => { if (!cancelled) setError('予定表の背景テンプレートを読み込めませんでした'); });
@@ -127,7 +127,7 @@ export default function ScheduleEditor() {
         return <article className="schedule-day" key={index}>
           <div className="schedule-day-heading"><strong>{row === 0 ? '上段' : '下段'}・{weekdays[col]}</strong>{index > 0 && <button type="button" onClick={() => copyPrevious(index)}>前の日をコピー</button>}</div>
           <label>日付<input type="date" value={day.date} onChange={(e) => updateDay(index, { date: e.target.value })} /></label>
-          <label>メイン表示<textarea rows={2} value={day.main} onChange={(e) => updateDay(index, { main: e.target.value })} placeholder="例：8時〜15時、○、×" /></label>
+          <label>メイン表示<select value={day.main} onChange={(e) => updateDay(index, { main: e.target.value })}><option value="">未選択</option><option value="○">○</option><option value="×">×</option><option value="△">△</option></select></label>
           <label>補足文<textarea rows={2} value={day.note} onChange={(e) => updateDay(index, { note: e.target.value })} placeholder="複数行入力できます" /></label>
           <label>文字色（日付・メイン・補足共通）<select value={day.color} onChange={(e) => updateDay(index, { color: e.target.value })}>{colors.map((color) => <option key={color.value} value={color.value}>{color.label}</option>)}</select></label>
         </article>;
