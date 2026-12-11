@@ -13,7 +13,7 @@ const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 const freshDays = (): DayEntry[] => Array.from({ length: 14 }, (_, i) => ({ date: '', main: '', note: '', color: i % 7 === 0 ? colors[1].value : colors[0].value }));
 const makeStyle = (size: number, color = '#222222'): TextStyle => ({ size, family: FONT_OPTIONS[0].value, weight: 700, color, offsetX: 0, offsetY: 0 });
 const initialTitleStyle = (): TextStyle => makeStyle(82);
-const initialDateStyle = (): TextStyle => makeStyle(42);
+const initialDateStyle = (): TextStyle => makeStyle(70);
 const templateUrl = `${import.meta.env.BASE_URL}templates/schedule/schedule-template.png`;
 const loadImage = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
 
@@ -80,7 +80,7 @@ export default function ScheduleEditor() {
         const selectedDate = day.date ? `${Number(day.date.slice(-2))}日` : '';
         drawCentered(selectedDate, day.color, dateStyle.size, dateY + dateStyle.offsetY, dateStyle.weight, dateStyle.family, dateStyle.offsetX);
         drawCentered(day.main, day.color, 94, mainY);
-        drawCentered(day.note, day.color, 32, noteY);
+        drawCentered(day.note, day.color, 36, noteY);
       });
     }).catch(() => { if (!cancelled) setError('予定表の背景テンプレートを読み込めませんでした'); });
     return () => { cancelled = true; };
